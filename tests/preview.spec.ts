@@ -26,9 +26,7 @@ for (const [width, height] of [
       );
     await page.goto(`./${query}`);
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.getByRole("heading")).toHaveText(
-      /Blackshirts\s*& Boards/i,
-    );
+    await expect(page.locator("h1")).toHaveText(/Own the\s*apex/i);
     await expect(
       page.getByRole("link", { name: /visit current site/i }),
     ).toHaveAttribute("href", "https://www.bnbeskate.com/");
@@ -46,6 +44,22 @@ for (const [width, height] of [
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width);
     expect(errors).toEqual([]);
+    await expect(page.locator("#crew h2")).toHaveText(
+      /Blackshirts\s*& Boards/i,
+    );
+    expect(
+      await page.evaluate(() =>
+        parseFloat(
+          getComputedStyle(document.querySelector("h1") as HTMLElement)
+            .fontSize,
+        ),
+      ),
+    ).toBeGreaterThan(45);
+    await page.locator("#crew").scrollIntoViewIfNeeded();
+    await page
+      .locator("#crew img")
+      .evaluate((e) => (e as HTMLImageElement).decode());
+    await page.evaluate(() => scrollTo(0, 0));
     await page.screenshot({
       path: `test-results/${width}.png`,
       fullPage: true,

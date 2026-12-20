@@ -2,55 +2,119 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#0b0b0b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101010" />
     <meta name="robots" content="noindex" />
-    <title>Blackshirts &amp; Boards — BnB Eskate</title>
+    <title>BnB Eskate — Custom racing and off-road electric skateboards</title>
+    <meta
+      name="description"
+      content="Explore Blackshirts &amp; Boards custom electric skateboard concepts for the track and trail. Configure a build or shop the crew apparel preview."
+    />
     <link rel="icon" href="/bolt.svg" />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <div class="stage">
-      <header>
-        <a class="brand" href="./"><span>BnB</span><small>ESKATE</small></a>
-        <a
-          class="social"
-          href="https://www.instagram.com/bnbeskate/"
-          aria-label="Instagram @bnbeskate"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="2" y="2" width="20" height="20" rx="6" />
-            <circle cx="12" cy="12" r="4.6" />
-            <circle cx="18" cy="6" r=".5" />
-          </svg>
-          <span>@BNBESKATE</span></a
-        >
-      </header>
-      <main>
+    <a class="skip" href="#boards">Skip to products</a>
+    <header>
+      <a class="brand" href="./" aria-label="BnB Eskate home"
+        ><strong>BnB</strong> <span>Eskate</span></a
+      >
+      <nav aria-label="Shop">
+        <a href="#boards">Boards</a><a href="#apparel">Apparel</a
+        ><a href="#crew">Crew</a>
+      </nav>
+      <button type="button" id="bag">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16l1 15H3L4 7Z M8 10V6a4 4 0 0 1 8 0v4" /></svg
+        >Bag <span id="count">0</span>
+      </button>
+    </header>
+    <main>
+      <section class="hero" aria-label="Featured builds">
         <img
           class="scene"
-          src="/miami.webp"
+          src="/race.webp"
           fetchpriority="high"
-          alt="Electric longboard rider carving along the Miami waterfront at sunset"
+          alt="Concept of a helmeted rider carving a racing longboard on a sunlit circuit"
         />
-        <p class="notice"><i aria-hidden="true"></i>New store coming soon</p>
-        <h1>Blackshirts<br /><em>&amp;</em> Boards</h1>
-        <a class="cta" href="https://www.bnbeskate.com/"
-          >Visit current site
+        <div class="pitch" aria-live="polite">
+          <h1>Own the<br />apex<span>.</span></h1>
+          <p id="lead">Custom electric skateboards for the track.</p>
+          <button class="action" id="build" type="button">
+            Build your Apex R
+          </button>
+          <span id="from">From $3,200</span>
+        </div>
+        <div class="switch">
+          <button type="button" aria-pressed="true" id="mode-race">
+            Racing</button
+          ><button type="button" aria-pressed="false" id="mode-dirt">
+            Off-road
+          </button>
+        </div>
+        <a href="#boards" class="compare"
+          >Compare boards
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 20 20 4M5 4h15v15" /></svg
+            <path d="M12 2v19m-8-8 8 8 8-8" /></svg
         ></a>
-      </main>
-      <section aria-label="Cities" class="cities">
-        <span>Miami</span><span>New York</span><span>San Diego</span
-        ><span>Las Vegas</span>
       </section>
-    </div>
+      <section class="shop" id="boards">
+        <div class="heading">
+          <h2>Custom boards</h2>
+          <p>Concept collection &nbsp; / &nbsp; Sample prices in USD</p>
+        </div>
+        <div class="grid" id="models"></div>
+        <details>
+          <summary>What comes with a build?</summary>
+          <p>
+            Each concept includes a remote and charger. Ask BnB about parts,
+            tuning, hand delivery and a rider kit. Confirm fit, availability,
+            warranty, returns and lead time with the shop. All images are
+            illustrations. Prices exclude shipping and tax.
+          </p>
+        </details>
+      </section>
+      <section class="shop" id="apparel">
+        <div class="heading">
+          <h2>Crew apparel</h2>
+          <p>Blackshirts &amp; Boards &nbsp; / &nbsp; Concept apparel</p>
+        </div>
+        <div class="grid" id="gear"></div>
+      </section>
+      <section id="crew">
+        <img
+          loading="lazy"
+          src="/miami.webp"
+          alt="Illustration of a rider on Miami’s waterfront at sunset"
+        />
+        <div>
+          <h2>Blackshirts<br />&amp; Boards</h2>
+          <p>
+            A board to match the car in your garage. A black shirt for the
+            friends who show up at the track. That’s the idea behind BnB Eskate.
+          </p>
+          <p>
+            Tell us about the corner you keep coming back to. Bring your setup
+            to the shop and ask what a custom finish or a Board Member handover
+            could look like.
+          </p>
+          <a href="https://www.instagram.com/bnbeskate/">Follow @bnbeskate</a>
+          <a href="https://www.tef.one/esk8-racing">Race formats at TEF1</a>
+          <a
+            href="https://www.atbshop.co.uk/electric-boards/atbshop-electric-mountainboard-test-drive"
+            >Dirt demos at ATBShop UK</a
+          >
+        </div>
+      </section>
+    </main>
     <footer>
       <div>
-        <img src="/bolt.svg" width="19" height="19" alt="" /> BnB Eskate
+        Miami &nbsp; / &nbsp; New&nbsp;York &nbsp; / &nbsp; San&nbsp;Diego
+        &nbsp; / &nbsp; Las&nbsp;Vegas
       </div>
-      <div class="meta"><span id="version"></span><time></time></div>
+      <a href="https://www.bnbeskate.com/">Visit current site</a>
+      <div class="meta"><span id="version"></span> · <time></time></div>
     </footer>
+    <dialog aria-labelledby="title"></dialog>
   </body>
 </html>

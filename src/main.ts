@@ -1,6 +1,7 @@
 import "@fontsource/anton/latin-400.css";
 import "@fontsource/barlow/latin-700.css";
 import "@fontsource/barlow/latin-900-italic.css";
+import "@fontsource/barlow/latin-400.css";
 import "./style.css";
 
 declare const __BUILD__: { version: string; builtAt: string; commit: string };
@@ -21,3 +22,5 @@ if (label && time) {
     timeZoneName: "short",
   }).format(new Date(builtAt));
 }
+
+import "./features/catalog/home";
