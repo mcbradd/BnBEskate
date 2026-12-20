@@ -2,7 +2,9 @@
 
 [Public preview](https://mcbradd.github.io/BnBEskate/) · [Build record](https://mcbradd.github.io/BnBEskate/build.json) · [Actions](https://github.com/mcbradd/BnBEskate/actions/workflows/pages.yml)
 
-Launch page for Blackshirts & Boards. The existing site remains at www.bnbeskate.com. The preview uses original AI-generated campaign artwork and locally served Anton and Barlow from Fontsource. The artwork illustrates a ride and does not represent a specific product.
+Interactive storefront concept for Blackshirts & Boards. Visit [racing](https://mcbradd.github.io/BnBEskate/#race), [off-road](https://mcbradd.github.io/BnBEskate/#dirt) or [apparel](https://mcbradd.github.io/BnBEskate/#apparel). Items, AI illustrations, specifications and prices are proposals. Guest checkout simulates a purchase locally. Visitors can copy their configuration to the existing BnB contact form themselves. No payments or customer data are collected by the preview.
+
+[Market and site audit](docs/market.md) · [Brand brief](PRODUCT.md) · [Specification and review](docs/spec.md) · [Design](DESIGN.md)
 
 ## Start with Git and Node 24
 
