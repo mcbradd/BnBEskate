@@ -18,3 +18,14 @@
 Keep domain logic in src/features. Use Impeccable for hierarchy and review, ImageGen for original concept assets, browser rendering for Wix and Playwright for responsive verification. Use GitHub integration or gh for review and Pages delivery. A payment MCP or external lead automation is inappropriate for simulated inventory. Keep noindex. No new service keys. Local images under 1 MB each, self-host fonts. Run npm test including axe, manifest identity, responsive screenshots, both builds, size validation, bag math, recovery, checkout and contact. Inspect narrow and wide. Read-only PR checks, merge on green, verify both main jobs and exact public build. No DNS change.
 
 Commercial prerequisites outside mockup: approve supplier specs, imagery, compatibility and kit, obtain actual shipping/tax, returns and service terms, integrate hosted payments and inventory with server-side price checks, test fulfillment and refunds, approve privacy and attribution. Follow the experiment plan in market.md.
+
+## Review revision | required behavior
+
+- Give "Ask BnB about this build" (or apparel) priority over simulation in bag, review and confirmation. Explain copy then paste into the existing external message field, opened in a separate tab. Copy failure offers selectable text. Keep the itemized summary in confirmation after clearing the bag. No order, payment or inquiry was sent. Verify the external form loads without submitting.
+- Collect one rider preference per board, technical corners vs long straights or hardpack vs loose trails. Provide a specific question for the builder for each preference. These are discussion points only. Include in line identity, display and copy.
+- Edit a bag line in place. Cancel leaves it unchanged. Save preserves quantity and coalesces identical variants. Never silently lose quantity. Give an explicit way to remove.
+- Use a named native modal with focus inside, Tab containment, Escape and focus return, announced prices and announced size errors with focus. Run narrow and wide Playwright interactions for deep links, configuration, edit/cancel/merge, mixed and standalone apparel, invalid storage, denied clipboard, back, confirmation and copy retention. Scan open dialogs with axe as well as the full page.
+
+## Independent antagonist decision
+
+Round 1 rejected the specification for a dead end after simulation, inadequate rider context, costly corrections and missing modal and recovery tests. The required behavior above resolves each objection. Round 2 reviewed the amended text before implementation and approved it. The auditor concluded that additional spec review would not create meaningful improvement. Remaining questions concern the rendered and deployed build.
