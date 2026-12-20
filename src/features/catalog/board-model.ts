@@ -94,34 +94,51 @@ function grip(dirt: boolean) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return metal(dirt ? 0x4d533e : 0x222327, 0, 0.91);
   const noise = ctx.createImageData(canvas.width, canvas.height);
-  const base = dirt ? [77, 83, 62] : [34, 35, 39];
+  const color = dirt ? 0x696e54 : 0x313237;
   let seed = 93;
   for (let i = 0; i < noise.data.length; i += 4) {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-    const n = (seed >>> 24) / 4 - 27;
-    noise.data[i] = base[0] + n;
-    noise.data[i + 1] = base[1] + n;
-    noise.data[i + 2] = base[2] + n;
+    const grit = 124 + (seed >>> 24) * 0.51;
+    noise.data[i] = grit;
+    noise.data[i + 1] = grit;
+    noise.data[i + 2] = grit;
     noise.data[i + 3] = 255;
   }
   ctx.putImageData(noise, 0, 0);
-  ctx.fillStyle = "#edece6";
+  ctx.lineWidth = 3.6;
+  ctx.strokeStyle = "#18191a";
   ctx.setTransform(2.5, 0, -1.15, 2.5, 669, 136);
   const b = new Path2D(
     "M0 0 H25 Q38 0 38 8 Q38 14 31 16 Q38 17 38 24 Q38 34 24 34 H0 Z M11 7 V13 H22 Q27 13 27 10 Q27 7 22 7 Z M11 20 V27 H23 Q27 27 27 23 Q27 20 23 20 Z",
   );
-  ctx.fill(b, "evenodd");
-  ctx.fill(
-    new Path2D(
-      "M42 34 V9 H52 V12 Q55 8 63 8 Q74 8 74 17 V34 H63 V20 Q63 15 58 15 Q53 15 53 20 V34 Z",
-    ),
+  const n = new Path2D(
+    "M42 34 V9 H52 V12 Q55 8 63 8 Q74 8 74 17 V34 H63 V20 Q63 15 58 15 Q53 15 53 20 V34 Z",
   );
-  ctx.translate(78, 0);
-  ctx.fill(b, "evenodd");
+  for (const glyph of [b, n, b]) {
+    ctx.stroke(glyph);
+    // Use alpha as an ink mask so a finish change only touches uniforms.
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.fill(glyph, "evenodd");
+    ctx.globalCompositeOperation = "source-over";
+    if (glyph === n) ctx.translate(78, 0);
+  }
   const texture = new T.CanvasTexture(canvas);
   texture.colorSpace = T.SRGBColorSpace;
   texture.anisotropy = 4;
-  return new T.MeshStandardMaterial({ map: texture, roughness: 0.91 });
+  const material = new T.MeshStandardMaterial({
+    color,
+    map: texture,
+    roughness: 0.91,
+  });
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <map_fragment>",
+      `#include <map_fragment>
+        diffuseColor.rgb = mix(vec3(0.84, 0.83, 0.79), diffuseColor.rgb, diffuseColor.a);
+        diffuseColor.a = 1.0;`,
+    );
+  };
+  return material;
 }
 
 // Shape the deck as a single continuous section with a shallow concave riding
@@ -211,6 +228,21 @@ function dimensionsAndFinishes(id: number) {
   const standard = dirt ? 0xa77344 : 0xc11511;
   const paint = metal(standard, 0.66, 0.31);
 
+  // A casting and its hardware can start with identical materials. Give
+  // only the paintable surfaces their own instances, once per assembly.
+  const coatings = {
+    deck: { grip: grip(dirt), base: shell.clone() },
+    wheels: { rim: paint.clone() },
+    trucks: { hanger: alloy.clone(), bushing: paint.clone() },
+    drive: {
+      plate: alloy.clone(),
+      pulley: dirt ? steel.clone() : alloy.clone(),
+      hub: paint.clone(),
+    },
+    battery: { case: shell.clone(), panel: alloy.clone() },
+    motors: { drum: alloy.clone(), band: paint.clone() },
+  };
+
   return {
     dirt,
     axle,
@@ -222,7 +254,7 @@ function dimensionsAndFinishes(id: number) {
     shadow,
     tire,
     shell,
-    standard,
+    coatings,
     paint,
   };
 }
@@ -241,15 +273,33 @@ export function createBoard(id: number) {
     batteryPack(board),
     ...powertrain(board),
   );
+  // Use shot order, independent of Three.js scene traversal and draw order.
+  const { deck, wheels, trucks, drive, battery, motors } = board.coatings;
+  const zones = [deck, wheels, trucks, drive, battery, motors].map((zone) =>
+    Object.values<Surface>(zone).map((material) => ({
+      material,
+      standard: material.color.clone(),
+    })),
+  );
   return {
     group,
-    setFinish(color: string | null) {
-      board.paint.color.set(color ?? board.standard);
+    setFinish(colors: readonly (string | null)[]) {
+      zones.forEach((zone, i) => {
+        const color = colors[i];
+        for (const { material, standard } of zone) {
+          // Leave headroom for highlights on white enamel and a faint
+          // graphite reflection on black, in linear light.
+          if (color)
+            material.color.set(color).multiplyScalar(0.59).addScalar(0.003);
+          else material.color.copy(standard);
+        }
+      });
     },
   };
 }
 
 function chassis({
+  coatings,
   dirt,
   axle,
   track,
@@ -262,11 +312,10 @@ function chassis({
 }: Board) {
   const deck = new Part();
   const [top, edge, bottom] = deckSkin(axle + 40, height);
-  deck.add(grip(dirt), top);
+  deck.add(coatings.deck.grip, top);
   deck.add(metal(dirt ? 0x656858 : 0xb1a08c), edge);
-  deck.add(shell, bottom);
-  // The two strokes and outer rims share a material. A finish change needs
-  // only a uniform update, even during continuous colour picking.
+  deck.add(coatings.deck.base, bottom);
+  // Keep the brand stripes and hardware in the standard finish.
   const stripe = (span: number, width: number) =>
     plate(
       [
@@ -281,6 +330,7 @@ function chassis({
   deck.add(paint, stripe(93, 8), -11, height + 0.55, 28);
   deck.add(paint, stripe(83, 5), -20, height + 0.77, 36);
   const trucks = new Part();
+  const { hanger, bushing: urethane } = coatings.trucks;
   const platform = height + 28;
   for (const dir of sides) {
     const x = dir * axle;
@@ -311,7 +361,7 @@ function chassis({
       base + centerPin.y * t,
       0,
     ];
-    trucks.rod(paint, at(0.2), at(0.36), 20, 24);
+    trucks.rod(urethane, at(0.2), at(0.36), 20, 24);
     trucks.rod(alloy, at(0.15), at(0.22), 21, 24);
     trucks.rod(alloy, at(0.36), at(0.42), 21, 24);
     trucks.add(
@@ -343,7 +393,7 @@ function chassis({
       13,
     );
     trucks.rod(alloy, [x - dir * 53, base - 22, 0], [x, -15, 0], 11);
-    trucks.rod(alloy, [x, -15, -25], [x, -15, 25], 22, 24);
+    trucks.rod(hanger, [x, -15, -25], [x, -15, 25], 22, 24);
     function bushing(
       offset: number,
       depth: number,
@@ -354,7 +404,7 @@ function chassis({
       const at = (d: number): XYZ => [x + dir * d, -15 - 0.22 * d, 0];
       trucks.rod(mat, at(offset), at(offset + depth), radius, n);
     }
-    bushing(13, 11, 18, paint);
+    bushing(13, 11, 18, urethane);
     bushing(24, 3, 18, alloy);
     bushing(27, 8, 10, steel, 6);
     bushing(35, 3, 6, alloy);
@@ -364,10 +414,10 @@ function chassis({
       // Forged open hanger and wheel stub. Triangulate the spar instead of
       // using one solid bar so the conical bushings stay visible.
       const beam: XYZ = [x, -15, 129 * s];
-      trucks.rod(alloy, [x - dir * 4, -29, 13 * s], beam, 8);
-      trucks.rod(alloy, [x - dir * 4, -1, 12 * s], beam, 8);
-      trucks.rod(alloy, [x - dir * 50, base - 22, 0], beam, 7);
-      trucks.rod(alloy, [x, -15, 110 * s], [x, -15, 129 * s], 15, 24);
+      trucks.rod(hanger, [x - dir * 4, -29, 13 * s], beam, 8);
+      trucks.rod(hanger, [x - dir * 4, -1, 12 * s], beam, 8);
+      trucks.rod(hanger, [x - dir * 50, base - 22, 0], beam, 7);
+      trucks.rod(hanger, [x, -15, 110 * s], [x, -15, 129 * s], 15, 24);
       trucks.rod(steel, [x, -15, 129 * s], [x, -15, (track + 19) * s], 8);
       trucks.rod(shadow, [x, -15, 106 * s], [x, -15, 111 * s], 12);
       if (dir < 0)
@@ -384,12 +434,13 @@ function wheelSet({
   track,
   tire,
   shell,
-  paint,
+  coatings,
   alloy,
   steel,
   shadow,
 }: Board) {
   const wheels = new Part();
+  const paint = coatings.wheels.rim;
   const casing = lathe(
     dirt
       ? [
@@ -586,12 +637,12 @@ function wheelSet({
 }
 
 function batteryPack({
+  coatings,
   height,
   trayY,
   alloy,
   steel,
   shadow,
-  shell,
   paint,
 }: Board) {
   const battery = new Part();
@@ -605,11 +656,11 @@ function batteryPack({
     [288, 33],
     [-288, 33],
   ];
-  battery.add(shell, plate(outline, 181, 5), 0, trayY);
+  battery.add(coatings.battery.case, plate(outline, 181, 5), 0, trayY);
   battery.add(shadow, new T.BoxGeometry(567, 8, 186), 0, height - 16);
   for (const s of sides) {
     battery.add(
-      alloy,
+      coatings.battery.panel,
       plate(outline, 3, 1).scale(0.97, 0.85, 1),
       0,
       trayY,
@@ -678,6 +729,7 @@ function batteryPack({
 }
 
 function powertrain({
+  coatings,
   dirt,
   axle,
   trayY,
@@ -685,7 +737,6 @@ function powertrain({
   steel,
   shadow,
   shell,
-  paint,
 }: Board) {
   const motors = new Part();
   const drive = new Part();
@@ -729,7 +780,12 @@ function powertrain({
 
   for (const s of sides) {
     const azimuth = s < 0 ? Math.PI : 0;
-    motors.add(alloy, drum.clone().rotateX(azimuth), motorX, motorY);
+    motors.add(
+      coatings.motors.drum,
+      drum.clone().rotateX(azimuth),
+      motorX,
+      motorY,
+    );
     for (let j = 0; j < 11; j++) {
       motors.add(
         shell,
@@ -740,7 +796,13 @@ function powertrain({
       );
     }
     for (const ring of [35, 99])
-      motors.add(paint, disc(34.4, 5, 40), motorX, motorY, s * ring);
+      motors.add(
+        coatings.motors.band,
+        disc(34.4, 5, 40),
+        motorX,
+        motorY,
+        s * ring,
+      );
     motors.add(shadow, disc(26, 6), motorX, motorY, s * 109);
     motors.add(alloy, disc(16, 9), motorX, motorY, s * 112);
     motors.add(steel, disc(7.5, 38), motorX, motorY, s * 128);
@@ -759,7 +821,7 @@ function powertrain({
     }
 
     drive.add(
-      alloy,
+      coatings.drive.plate,
       mount.clone(),
       (axle + motorX) / 2,
       (motorY - 15) / 2,
@@ -767,7 +829,13 @@ function powertrain({
     );
     if (dirt) {
       // Offset the pinion half a tooth so the spur pair meshes.
-      drive.add(steel, gear(44, 18).rotateZ(slope), axle, -15, s * 138);
+      drive.add(
+        coatings.drive.pulley,
+        gear(44, 18).rotateZ(slope),
+        axle,
+        -15,
+        s * 138,
+      );
       drive.add(
         alloy,
         gear(16, 18).rotateZ(slope + tau / 32),
@@ -776,13 +844,13 @@ function powertrain({
         s * 138,
       );
     } else {
-      drive.add(alloy, disc(31, 20, 40), axle, -15, s * 138);
+      drive.add(coatings.drive.pulley, disc(31, 20, 40), axle, -15, s * 138);
       drive.add(steel, disc(15, 20), motorX, motorY, s * 138);
       drive.add(shadow, belt(span).rotateZ(slope), axle, -15, s * 138);
     }
 
     drive.add(shell, disc(24, 22), axle, -15, s * 138);
-    drive.add(paint, disc(18, 23), axle, -15, s * 138);
+    drive.add(coatings.drive.hub, disc(18, 23), axle, -15, s * 138);
     drive.add(alloy, disc(14, 24), axle, -15, s * 138);
     drive.add(steel, disc(9, 26, 6), motorX, motorY, s * 138);
     drive.add(shadow, disc(5, 27, 6), motorX, motorY, s * 138);
