@@ -16,12 +16,12 @@
   <body>
     <a class="skip" href="#boards">Skip to products</a>
     <header>
-      <a class="brand" href="./" aria-label="BnB Eskate home"
-        ><strong>BnB</strong> <span>Eskate</span></a
+      <a class="brand" href="./"
+        ><strong>BnB</strong> <span>Blackshirts<br>&amp; Boards</span><span class="sr-only"> Eskate home</span></a
       >
       <nav aria-label="Shop">
         <a href="#boards">Boards</a><a href="#apparel">Apparel</a
-        ><a href="#crew">Crew</a>
+        ><a href="#crew">The Crew</a>
       </nav>
       <button type="button" id="bag">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -31,38 +31,50 @@
     </header>
     <main>
       <section class="hero" aria-label="Featured builds">
-        <img
-          class="scene"
-          src="/race.webp"
-          fetchpriority="high"
-          alt="Concept of a helmeted rider carving a racing longboard on a sunlit circuit"
-        />
-        <div class="pitch" aria-live="polite">
-          <h1>Own the<br />apex<span>.</span></h1>
-          <p id="lead">Custom electric skateboards for the track.</p>
-          <button class="action" id="build" type="button">
-            Build your Apex R
-          </button>
-          <span id="from">From $3,200</span>
+        <div class="track">
+          <img class="scene" src="/circuit.webp" fetchpriority="high"
+            alt="Concept of a helmeted rider carving a racing longboard on a sunset circuit" />
+          <canvas id="spray" aria-hidden="true"></canvas>
         </div>
-        <div class="switch">
+        <div class="pitch" aria-live="polite" aria-atomic="true">
+          <h1>Own the<span> apex.</span></h1>
+          <p id="lead">Custom electric skateboards for the track.</p>
+          <div class="offer">
+            <button class="action" id="build" type="button">Build your Apex R</button>
+            <span id="from">From $3,200</span>
+          </div>
+        </div>
+        <fieldset class="switch" aria-label="Choose terrain">
           <button type="button" aria-pressed="true" id="mode-race">
-            Racing</button
-          ><button type="button" aria-pressed="false" id="mode-dirt">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m2 22 5-19m0 1c5-3 9 3 15 0l-3 11c-6 3-10-3-15 0" />
+              <path stroke="none" fill="currentColor" d="M7 3.9 12 3l-1.4 5.8L5.5 9zM10.6 8.8l5 1-1.4 5.5-5-1zM17 4.6l5-.6-1.4 5.5-5 .3z"/>
+            </svg>
+            Racing
+          </button>
+          <button type="button" aria-pressed="false" id="mode-dirt">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m2 19 8-15 8 15Zm11-10 3-3 7 13h-5M6 12l3-1 2 2 3-2"/>
+            </svg>
             Off-road
           </button>
-        </div>
-        <a href="#boards" class="compare"
-          >Compare boards
+        </fieldset>
+        <button id="inspect" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 2v19m-8-8 8 8 8-8" /></svg
-        ></a>
+            <path d="m12 1 10 5.5v11L12 23 2 17.5v-11Zm0 22V12L2 6.5M12 12l10-5.5"/>
+          </svg>
+          Explore in 3D
+        </button>
+        <a href="#boards" class="compare" ><span class="sr-only">Compare boards</span>
+           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v19m-8-8 8 8 8-8" /></svg>
+        </a>
       </section>
       <section class="shop" id="boards">
         <div class="heading">
           <h2>Custom boards</h2>
-          <p>Concept collection &nbsp; / &nbsp; Sample prices in USD</p>
+          <button id="specs" type="button" aria-expanded="false" aria-controls="comparison"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h19l-5-5m6 15H3l5 5"/></svg>Compare specs</button>
         </div>
+        <div id="comparison" hidden></div>
         <div class="grid" id="models"></div>
         <details>
           <summary>What comes with a build?</summary>
@@ -77,7 +89,7 @@
       <section class="shop" id="apparel">
         <div class="heading">
           <h2>Crew apparel</h2>
-          <p>Blackshirts &amp; Boards &nbsp; / &nbsp; Concept apparel</p>
+          <p>Concept apparel &nbsp; / &nbsp; USD</p>
         </div>
         <div class="grid" id="gear"></div>
       </section>

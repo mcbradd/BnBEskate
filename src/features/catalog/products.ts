@@ -30,7 +30,7 @@ const finish: Group = {
     {
       label: "Color match",
       extra: 180,
-      hint: "Bring a paint reference to the shop. Image shows standard finish.",
+      hint: "Preview an accent color. Bring a paint reference to the shop.",
     },
   ],
 };
@@ -118,13 +118,20 @@ export const products: Product[] = [
 ];
 export const usd = (amount: number) => `$${amount.toLocaleString("en-US")}`;
 export function photo(id: number) {
-  return `<div role="img" aria-label="${products[id].alt}" class="photo item${id}"></div>`;
+  return `<span role="img" aria-label="${products[id].alt}" class="photo item${id}"></span>`;
 }
 export function card(id: number) {
   const p = products[id];
   return `<button type="button" data-product="${id}" class="card">
-${photo(id)}
+<span class="art">${photo(id)}<span class="tag">${p.tag}</span></span>
 <span class="row"><span class="name">${p.name}</span><span>${id < 2 ? "From " : ""}${usd(p.price)}</span></span>
-<span class="tag">${p.tag}</span>
-<span class="description">${p.description}</span><span class="link">${id < 2 ? "Customize" : "Choose size"}</span></button>`;
+<span class="description">${p.description}</span><span class="link">${id < 2 ? "Customize in 3D" : "Choose size"}</span></button>`;
 }
+export const colors = [
+  { name: "Signal red", hex: "#fa3820" },
+  { name: "Glacier blue", hex: "#12bbfa" },
+  { name: "Volt yellow", hex: "#d5ff0c" },
+  { name: "Copper", hex: "#dd843c" },
+  { name: "Violet", hex: "#a377ff" },
+  { name: "Ice white", hex: "#eff4ff" },
+];

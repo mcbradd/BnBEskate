@@ -1,4 +1,5 @@
-import { photo, products, usd } from "../catalog/products";
+import { explorer, mountExplorer } from "../catalog/explorer";
+import { colors, photo, products, usd } from "../catalog/products";
 import {
   brief,
   key,
@@ -29,7 +30,14 @@ function save() {
     volatile = true;
   }
 }
+let release: (() => void) | undefined;
+dialog.onclose = () => {
+  if (!dialog.open) release?.();
+};
 function show(title: string, body: string) {
+  release?.();
+  release = undefined;
+  dialog.classList.remove("builder");
   dialog.innerHTML = `<div class="bar"><h2 id="title" tabindex="-1">${title}</h2><button type="button" aria-label="Close" id="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 16 16M20 4 4 20"/></svg></button></div><div class="inside">${body}</div>`;
   find("#close").onclick = () => dialog.close();
   if (!dialog.open) dialog.showModal();
@@ -38,29 +46,47 @@ function show(title: string, body: string) {
 }
 const terms =
   "Concept preview · USD before shipping and tax. Confirm availability, fit, warranty and timing with BnB.";
-export function configure(id: number, index = -1) {
+export function configure(id: number, index = -1, inspect = false) {
   const p = products[id];
   const board = id < 2;
   const draft: Line = {
     id,
+    accent: lines[index]?.accent,
     qty: lines[index]?.qty ?? 1,
     choices:
       lines[index]?.choices.slice() ?? p.groups.map(() => (board ? 0 : -1)),
   };
   show(
     p.name,
-    `${photo(id)}<p>${p.description}</p>
+    `${board ? explorer(id) : photo(id)}<div class="setup"><p>${p.description}</p>
 ${
   board
-    ? "<p>Includes remote and charger. Riding preferences are for discussion with BnB.</p>"
+    ? "<p>Includes a remote and charger. Discuss your setup with BnB.</p>"
     : "<details><summary>Size guide</summary><p>Sample body chest in inches, measured around the fullest point. S 34–36 · M 37–39 · L 40–42 · XL 43–45 · XXL 46–48. Confirm your fit with BnB.</p></details>"
 }
 <form novalidate>${p.groups.map((g, i) => `<fieldset><legend>${g.name}</legend><div class="choices">${g.options.map((o, j) => `<label><input type="radio" name="g${i}" value="${j}" ${draft.choices[i] === j ? "checked" : ""} required/><span>${o.label}${o.extra ? ` +${usd(o.extra)}` : ""}</span></label>`).join("")}</div><p class="hint" id="hint${i}"></p></fieldset>`).join("")}
-<p role="alert" id="error"></p><p class="terms">${terms}</p>
-<div class="buy"><button class="action" type="submit">${index < 0 ? "Add to bag" : "Save changes"}</button><strong aria-live="polite" id="total"></strong></div>
-${index >= 0 ? '<button type="button" id="cancel">Cancel</button>' : ""}</form>`,
+${board ? `<fieldset id="colors" hidden><legend>Accent <span id="accent"></span></legend><div class="choices">${colors.map(({ name, hex }, i) => `<label><input type="radio" name="accent" aria-label="${name}" value="${i}"/><span style="--swatch:${hex}"></span></label>`).join("")}</div></fieldset>` : ""}
+<p role="alert" id="error"></p><p class="terms">Concept illustrations. Confirm stock, fit, warranty and lead time with BnB.</p>
+<div class="buy"><small>Sample price in USD before shipping and tax</small><button class="action" type="submit">${index < 0 ? "Add to bag" : "Save changes"}</button><strong aria-live="polite" id="total"></strong></div>
+${index >= 0 ? '<button type="button" id="cancel">Cancel</button>' : ""}</form></div>`,
   );
+  const view = board ? mountExplorer(find(".explorer"), id, inspect) : null;
+  if (view) {
+    dialog.classList.add("builder");
+    release = view.dispose;
+  }
   function update() {
+    if (view) {
+      find("#colors").hidden = draft.choices[2] !== 1;
+      if (draft.accent !== undefined) {
+        const chip = dialog.querySelector<HTMLInputElement>(
+          `input[name=accent][value="${draft.accent}"]`,
+        );
+        if (chip) chip.checked = true;
+        find("#accent").textContent = colors[draft.accent].name;
+      }
+      view.update(usd(unit(draft) * draft.qty), draft.choices[1], draft.accent);
+    }
     p.groups.forEach((g, i) => {
       find(`#hint${i}`).textContent = g.options[draft.choices[i]]?.hint ?? "";
     });
@@ -72,8 +98,15 @@ ${index >= 0 ? '<button type="button" id="cancel">Cancel</button>' : ""}</form>`
   const form = dialog.querySelector("form") as HTMLFormElement;
   form.onchange = (e) => {
     const input = e.target as HTMLInputElement;
-    draft.choices[Number(input.name.slice(1))] = Number(input.value);
+    if (input.name === "accent") draft.accent = Number(input.value);
+    else {
+      draft.choices[Number(input.name.slice(1))] = Number(input.value);
+      if (input.name === "g2")
+        draft.accent = input.value === "1" ? (id ? 1 : 3) : undefined;
+    }
     update();
+    if (input.name === "g2" && input.value === "1")
+      find("#colors").scrollIntoView({ block: "nearest" });
   };
   form.onsubmit = (e) => {
     e.preventDefault();
@@ -114,7 +147,7 @@ ${lines
     (
       l,
       i,
-    ) => `<div class="line">${photo(l.id)}<div><strong>${products[l.id].name} × ${l.qty}</strong><p>${options(l)}</p>
+    ) => `<div class="line">${photo(l.id)}<div><strong>${products[l.id].name} × ${l.qty}</strong><p>${options(l)}${l.accent === undefined ? "" : `<span aria-hidden="true" class="chip" style="background:${colors[l.accent].hex}"></span>`}</p>
 ${
   edit
     ? `<div class="tools"><button type="button" data-minus="${i}" aria-label="Decrease ${products[l.id].name}" ${l.qty === 1 ? "disabled" : ""}>−</button>
