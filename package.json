@@ -1,0 +1,26 @@
+{
+  "name": "bnbeskate",
+  "version": "0.1.0",
+  "scripts": {
+    "test": "npm run check && npm run build && playwright test",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "biome check . && tsc",
+    "format": "biome check --write ."
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.11",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  },
+  "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/barlow": "^5.3.1"
+  }
+}
