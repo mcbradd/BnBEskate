@@ -6,6 +6,12 @@ Interactive storefront concept for Blackshirts & Boards. Visit [racing](https://
 
 [Market and site audit](docs/market.md) · [Brand brief](PRODUCT.md) · [Specification and review](docs/spec.md) · [Design](DESIGN.md)
 
+## Try the board tour
+
+Switch surfaces with a swipe or the Racing and Off-road controls. Choose **Explore in 3D** and **Play tour**, or select wheels, trucks, drive, battery or motors directly. Rotate by dragging or using arrow keys, zoom with + and −, and press Home to reset. Select a battery and use Color match to try an accent. The builder keeps your choices and shows the updated price.
+
+Three.js loads when a board opens. Browsers without WebGL 2 get still views of the same components in the standard finish. The [design notes](DESIGN.md) cover motion preferences and small screens.
+
 ## Start with Git and Node 24
 
 ```sh

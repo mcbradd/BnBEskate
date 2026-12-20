@@ -1,0 +1,337 @@
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: enter 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes enter {
+    from {
+      transform: translateX(32px);
+      opacity: 0.6;
+      clip-path: inset(0 0 0 7%);
+    }
+    to {
+      transform: none;
+      opacity: 1;
+      clip-path: inset(0);
+    }
+  }
+  .link:after,
+  .action:after,
+  .action:before,
+  nav a:before,
+  #inspect,
+  .switch button {
+    transition:
+      transform 0.25s ease-out,
+      color 0.2s,
+      background 0.2s,
+      border-color 0.2s;
+  }
+  .art .photo {
+    transition: transform 0.6s cubic-bezier(0.25, 0.7, 0.15, 1);
+  }
+  .card:hover .photo,
+  .card:focus-visible .photo {
+    transform: scale(1.055);
+  }
+  #inspect:where(:hover) svg {
+    transform: rotate(30deg);
+  }
+  #inspect svg {
+    transition: transform 0.35s;
+  }
+}
+@media (max-width: 1100px) {
+  .hero {
+    height: 49vw;
+    min-height: 425px;
+  }
+  h1 {
+    --type: 9.6vw;
+  }
+  .offer {
+    gap: 12px;
+  }
+  #build {
+    font-size: 0.84rem;
+    gap: 14px;
+    padding: 10px 18px;
+    min-height: 48px;
+  }
+  .brand strong {
+    font-size: 2.3rem;
+  }
+  .brand span {
+    font-size: 0.78rem;
+  }
+  .heading {
+    margin-bottom: 24px;
+  }
+  .heading p {
+    font-size: 0.76rem;
+  }
+  .shop {
+    padding-block: 38px 26px;
+  }
+}
+@media (max-width: 900px) {
+  .pitch p {
+    max-width: 280px;
+  }
+  .hero:after {
+    background:
+      linear-gradient(90deg, #08090bd9, transparent 60%),
+      linear-gradient(0deg, #0c0d0f, transparent 25%);
+  }
+  .hero {
+    padding-bottom: 48px;
+  }
+  nav {
+    left: 53%;
+  }
+  #inspect {
+    min-height: 44px;
+  }
+  .row {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --edge: 5.5vw;
+    --header: 94px;
+  }
+  header {
+    align-items: start;
+    padding-top: 7px;
+  }
+  .brand {
+    margin-top: 6px;
+  }
+  nav {
+    bottom: 0;
+    left: 50%;
+    width: 100%;
+    justify-content: space-between;
+    padding: 0 var(--edge);
+  }
+  .hero {
+    height: auto;
+    display: block;
+    padding-top: 65vw;
+    padding-bottom: 90px;
+  }
+  .track {
+    height: 74vw;
+  }
+  .hero:after {
+    background: linear-gradient(transparent 47vw, #0c0d0f 73vw);
+  }
+  h1 {
+    --type: min(20vw, 86px);
+    margin-left: 0.09em;
+  }
+  .pitch {
+    position: relative;
+  }
+  .pitch p {
+    font-size: clamp(0.97rem, 3.9vw, 1.15rem);
+    max-width: none;
+    margin: 14px 0 18px;
+  }
+  .action {
+    gap: 15px;
+    padding: 11px 17px;
+    font-size: 0.84rem;
+    min-height: 48px;
+  }
+  #from {
+    font-size: 0.94rem;
+  }
+  .switch {
+    gap: 21px;
+    bottom: 20px;
+  }
+  .switch button {
+    font-size: 0.85rem;
+    gap: 7px;
+  }
+  .compare {
+    left: auto;
+    right: var(--edge);
+    transform: none;
+    bottom: 20px;
+  }
+  #inspect {
+    bottom: auto;
+    top: 87vw;
+    padding: 8px 10px;
+    font-size: 0.75rem;
+    gap: 7px;
+  }
+  #inspect svg {
+    width: 18px;
+  }
+  .grid,
+  #crew {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+  .shop {
+    padding-block: 32px;
+    border-top: 1px solid var(--line);
+  }
+  .heading h2 {
+    font-size: clamp(1.65rem, 7.2vw, 3rem);
+  }
+  .heading {
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  #specs {
+    font-size: 0.7rem;
+    gap: 5px;
+    letter-spacing: 0.01em;
+  }
+  #specs svg {
+    width: 17px;
+  }
+  th,
+  td {
+    padding: 8px 3px;
+    font-size: 0.9rem;
+  }
+  .heading p {
+    max-width: 15ch;
+    text-align: right;
+    font-size: 0.7rem;
+  }
+  .art {
+    margin-bottom: 16px;
+  }
+  .description {
+    font-size: 1rem;
+  }
+  .tag {
+    font-size: 0.7rem;
+  }
+  #apparel {
+    padding-bottom: 40px;
+  }
+  #crew {
+    gap: 0;
+  }
+  #crew div {
+    padding: 36px var(--edge);
+  }
+  #crew img {
+    height: 55vw;
+  }
+  footer {
+    font-size: 0.74rem;
+  }
+}
+@media (max-width: 560px) {
+  #inspect {
+    top: auto;
+    bottom: 23px;
+    font-size: 0.68rem;
+    gap: 5px;
+  }
+  .compare {
+    display: none;
+  }
+  .switch {
+    gap: 15px;
+  }
+  .switch button {
+    font-size: 0.78rem;
+  }
+  .switch svg {
+    width: 19px;
+  }
+}
+@media (max-width: 380px) {
+  .offer {
+    flex-direction: column;
+    align-items: start;
+    gap: 7px;
+  }
+  .switch {
+    gap: 12px;
+  }
+  .switch button {
+    gap: 5px;
+    font-size: 0.74rem;
+  }
+  #inspect {
+    padding: 6px;
+  }
+  #inspect svg {
+    display: none;
+  }
+  .heading h2 {
+    font-size: 7vw;
+  }
+  #specs svg {
+    display: none;
+  }
+  .line {
+    grid-template-columns: 1fr auto;
+  }
+  .line .photo {
+    display: none;
+  }
+  .buy .action {
+    gap: 8px;
+  }
+}
+:focus-visible,
+input:focus-visible + span {
+  outline: 3px solid #249bf2;
+  outline-offset: 3px;
+}
+#bag:hover,
+.compare:hover,
+:where(footer) a:hover,
+:where(#crew) a:hover {
+  color: #ff795c;
+}
+input:checked + span,
+.tools button:hover:enabled,
+.secondary:hover,
+#close:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+@media (max-width: 360px) {
+  .hero {
+    padding-bottom: 79px;
+  }
+  .hero h1 {
+    --type: 18vw;
+  }
+  .pitch p {
+    font-size: 0.91rem;
+    margin: 10px 0 15px;
+  }
+  .switch {
+    bottom: 13px;
+  }
+  #inspect {
+    bottom: 15px;
+  }
+}
+@media (min-width: 761px) and (max-width: 860px) {
+  .hero .offer {
+    flex-direction: column;
+    align-items: start;
+    gap: 7px;
+  }
+  .hero .pitch p {
+    max-width: 255px;
+    margin-block: 12px 16px;
+  }
+  .hero {
+    padding-bottom: 60px;
+  }
+}

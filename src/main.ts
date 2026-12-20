@@ -3,6 +3,7 @@ import "@fontsource/barlow/latin-700.css";
 import "@fontsource/barlow/latin-900-italic.css";
 import "@fontsource/barlow/latin-400.css";
 import "./style.css";
+import "./builder.css";
 
 declare const __BUILD__: { version: string; builtAt: string; commit: string };
 const { version, builtAt, commit } = __BUILD__;
@@ -24,3 +25,4 @@ if (label && time) {
 }
 
 import "./features/catalog/home";
+import "./responsive.css";
