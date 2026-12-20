@@ -87,7 +87,7 @@ dialog::backdrop {
 }
 .explorer {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(170px, 1fr) auto auto;
   background: #10161b;
   position: relative;
   border-right: 1px solid var(--line);
@@ -137,31 +137,36 @@ dialog::backdrop {
     #10161b 82%
   );
 }
-.studio canvas,
+.studio > canvas,
 .studio .photo {
   width: 100%;
   height: 100%;
   position: absolute;
   inset: 0;
 }
-.studio canvas {
+.studio > canvas {
   touch-action: none;
   cursor: grab;
 }
-.studio canvas:active {
+.studio > canvas:active {
   cursor: grabbing;
 }
-.studio canvas:focus-visible {
+.studio > canvas:focus-visible {
   outline-offset: -4px;
 }
 .explorer[data-state="ready"] .photo,
-.explorer:not([data-state="ready"]) canvas {
+.explorer:not([data-state="ready"]) .studio > canvas {
   display: none;
 }
 .explorer[data-state="static"] .photo {
   background-size: contain;
   background-position: center;
   background-color: transparent;
+}
+.studio .photo > .finish-layer {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .instruments,
 .toolbar {
@@ -269,7 +274,7 @@ dialog::backdrop {
   }
   .explorer {
     border: none;
-    grid-template-rows: auto clamp(208px, 33dvh, 420px) auto;
+    grid-template-rows: auto clamp(208px, 33dvh, 420px) auto auto;
     overflow: visible;
   }
   .part-list {
@@ -391,10 +396,9 @@ dialog::backdrop {
     letter-spacing: 0.06em;
   }
   .explorer:not(.inspect) {
-    grid-template-rows: clamp(173px, 30dvh, 310px);
+    grid-template-rows: auto clamp(156px, 27dvh, 310px) auto;
   }
   .explorer:not(.inspect) .readout,
-  .explorer:not(.inspect) .part-list,
   :where(.explorer.inspect) + .setup {
     display: none;
   }
@@ -437,7 +441,7 @@ dialog::backdrop {
   }
   .explorer.inspect {
     grid-row: 1 / -1;
-    grid-template-rows: auto minmax(190px, 1fr) auto auto;
+    grid-template-rows: auto minmax(166px, 1fr) auto auto auto;
     overflow: auto;
   }
 }
@@ -447,11 +451,96 @@ dialog::backdrop {
     height: auto;
   }
   .explorer.inspect {
-    grid-template-rows: auto minmax(220px, 64dvh) auto auto;
+    grid-template-rows: auto minmax(220px, 64dvh) auto auto auto;
   }
 }
+.part-list button {
+  position: relative;
+}
+.part-list button:before {
+  content: "";
+  height: 4px;
+  position: absolute;
+  top: 1px;
+  left: 10%;
+  right: 10%;
+  background-color: var(--finish);
+}
+#colors {
+  padding: 0 var(--pad) 12px;
+  border-top: 1px solid #80e4ff55;
+  background: #10161b;
+}
+.paint-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-size: clamp(0.86rem, 3.55vw, 1rem);
+}
+#paint-cost,
+#match-all {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--cyan);
+}
+#match-all:disabled {
+  opacity: 1;
+  color: var(--muted);
+}
+#match-all:enabled {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#colors .choices {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(0px, 1vw, 8px);
+}
 #colors label {
-  min-width: 34px;
+  min-width: 0;
+}
+#colors .unpainted {
+  border-color: transparent;
+  padding: 4px;
+}
+.unpainted:after {
+  content: "";
+  display: block;
+  height: 32px;
+  border: 1px solid #afb8be;
+  background: linear-gradient(
+    to bottom right,
+    transparent 48%,
+    white 49% 51%,
+    transparent 52%
+  );
+}
+@media (max-width: 380px) {
+  #accent {
+    margin-left: 6px;
+  }
+  #match-all,
+  #paint-cost {
+    font-size: 0.78rem;
+  }
+  #colors .choices {
+    gap: 0;
+  }
+}
+@media (max-width: 880px) and (max-height: 675px) {
+  .explorer:not(.inspect) {
+    grid-template-rows: auto 24dvh auto;
+  }
+  .inspect .return-build {
+    margin-block: 0 8px;
+  }
+  .readout {
+    padding-bottom: 5px;
+  }
+  #colors {
+    padding-bottom: 4px;
+  }
 }
 #colors span[style] {
   border: 1px solid transparent;

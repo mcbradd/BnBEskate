@@ -40,11 +40,12 @@ const motion = ride(hero, scene);
 let current = -1;
 function campaign(dirt: boolean, animate = false) {
   const id = dirt ? 1 : 0;
-  if (id === current) return;
+  if (id === current) {
+    if (animate) motion.play();
+    return;
+  }
   current = id;
   motion.change(dirt, animate, () => showProduct(id));
-  scene.src =
-    import.meta.env.BASE_URL + (dirt ? "trail-dirt.webp" : "circuit.webp");
   scene.alt = dirt
     ? "Illustration of a mountainboard rider carving through forest dust"
     : "Illustration of a helmeted racer on a sunset circuit";

@@ -1,137 +1,144 @@
-// The streaks originate at the glove or rear tire in the two campaign photos.
-function spray(canvas: HTMLCanvasElement, dirt: boolean) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  const width = canvas.clientWidth;
-  canvas.width = width;
-  const height = canvas.clientHeight;
-  canvas.height = height;
-  const scale = Math.max(width / 1860, height / 846);
-  const x = width - (dirt ? 850 : 104) * scale;
-  const y = (dirt ? 597 : 620) * scale;
-  const start = performance.now();
-  const grains = Array.from({ length: dirt ? 94 : 62 }, () => ({
-    dx: (dirt ? -1 : 1) * (20 + Math.random() * (dirt ? 480 : 155)),
-    dy: -Math.random() * (dirt ? 500 : 260),
-    size: Math.random() * 3 + 0.8,
-    delay: Math.random() * 0.25,
-  }));
-  function draw(time: number) {
-    if (!ctx) return;
-    const progress = (time - start) / 950;
-    ctx.clearRect(0, 0, width, height);
-    for (const { dx, dy, size, delay } of grains) {
-      const t = progress - delay;
-      if (t < 0 || t > 1) continue;
-      const px = x + scale * dx * t;
-      const py = y + scale * (dy * t + 220 * t * t);
-      ctx.globalAlpha = (1 - t) * 0.95;
-      ctx.beginPath();
-      ctx.moveTo(px, py);
-      ctx.lineWidth = size * scale;
-      ctx.lineTo(
-        px + (dirt ? -size : dx * 0.09) * scale,
-        py + (dirt ? size : (dy + 440 * t) * 0.09) * scale,
-      );
-      ctx.strokeStyle = dirt
-        ? size > 2
-          ? "#7d3b0f"
-          : "#ffd685"
-        : size > 2
-          ? "#ff7733"
-          : "#fffcc7";
-      ctx.stroke();
-    }
-    if (progress < 1.26) frame = requestAnimationFrame(draw);
-  }
-  let frame = requestAnimationFrame(draw);
-  return () => {
-    cancelAnimationFrame(frame);
-    ctx.clearRect(0, 0, width, height);
-  };
+import { contact, spray } from "./spray";
+
+const source = (dirt: boolean) =>
+  import.meta.env.BASE_URL + (dirt ? "trail-dirt.webp" : "circuit.webp");
+
+function wipe(edge: number, left: boolean) {
+  const side = left ? 0 : 100;
+  return `polygon(${side}% 0, ${edge + 9}% 0, ${edge - 9}% 100%, ${side}% 100%)`;
 }
 
 export function ride(hero: HTMLElement, scene: HTMLImageElement) {
-  const track = scene.parentElement as HTMLElement;
   const canvas = hero.querySelector("canvas") as HTMLCanvasElement;
-  let swap: number | undefined;
+  const replay = hero.querySelector("#replay") as HTMLButtonElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   let stopSpray: (() => void) | undefined;
-  let outgoing: HTMLImageElement | undefined;
   let dirt = false;
   let start: PointerEvent | null = null;
-  // Strike the slider or the loose dirt with a mouse sweep, once per pass.
+  let preview: HTMLImageElement | undefined;
+  let outgoing: HTMLImageElement | undefined;
+  let swap: number | undefined;
   let lastStrike = -Infinity;
-  hero.onpointermove = (e) => {
-    if (
-      reduce.matches ||
-      e.pointerType !== "mouse" ||
-      start ||
-      e.timeStamp - lastStrike < 1600
-    )
-      return;
-    const bounds = canvas.getBoundingClientRect();
-    const scale = Math.max(bounds.width / 1860, bounds.height / 846);
-    const horizontal = (bounds.right - e.clientX) / scale;
-    const vertical = (e.clientY - bounds.top) / scale;
-    if (
-      Math.hypot(
-        horizontal - (dirt ? 850 : 104),
-        vertical - (dirt ? 597 : 620),
-      ) < (dirt ? 185 : 115)
-    ) {
-      stopSpray?.();
-      stopSpray = spray(canvas, dirt);
-      lastStrike = e.timeStamp;
-    }
-  };
-  hero.onpointerdown = (e) => {
-    if (
-      !e.isPrimary ||
-      e.button !== 0 ||
-      (e.target as Element).closest("a,button")
-    )
-      return;
-    start = e;
-    hero.setPointerCapture(e.pointerId);
-    if (reduce.matches) return;
+  let drag = 0;
+
+  function play(explicit = false) {
+    if (!explicit && reduce.matches) return;
+    lastStrike = performance.now();
     stopSpray?.();
     stopSpray = spray(canvas, dirt);
-  };
-  hero.onpointercancel = () => {
+  }
+  replay.onclick = () => play(true);
+
+  function layer(name: string) {
+    const image = scene.cloneNode() as HTMLImageElement;
+    image.className = name;
+    image.alt = "";
+    canvas.before(image);
+    return image;
+  }
+  function cancel() {
     start = null;
+    drag = 0;
+    preview?.remove();
+    preview = undefined;
+  }
+  hero.onpointerdown = (e) => {
+    if (!e.isPrimary) return cancel();
+    if (e.button !== 0 || (e.target as Element).closest("a,button")) return;
+    start = e;
+    hero.setPointerCapture(e.pointerId);
   };
+  hero.onpointermove = (e) => {
+    if (reduce.matches) return;
+    const bounds = canvas.getBoundingClientRect();
+    if (start && e.pointerId === start.pointerId) {
+      const dx = e.clientX - start.clientX;
+      const dy = e.clientY - start.clientY;
+      if (Math.abs(dx) < Math.max(8, Math.abs(dy) * 1.4)) {
+        preview?.remove();
+        preview = undefined;
+        drag = 0;
+        return;
+      }
+      if (!preview) {
+        preview = layer("incoming");
+        preview.src = source(!dirt);
+        stopSpray?.();
+      }
+      drag = (dx / bounds.width) * 100;
+      preview.style.clipPath = wipe(drag > 0 ? drag : 100 + drag, drag > 0);
+      return;
+    }
+    if (e.pointerType !== "mouse" || performance.now() - lastStrike < 1650)
+      return;
+    const { x, y, scale } = contact(bounds.width, bounds.height, dirt);
+    if (
+      Math.hypot(bounds.left + x - e.clientX, bounds.top + y - e.clientY) <
+      (dirt ? 185 : 115) * scale
+    )
+      play();
+  };
+  hero.onpointercancel = cancel;
+  hero.onlostpointercapture = cancel;
   hero.onpointerup = (e) => {
     if (!start || start.pointerId !== e.pointerId) return;
-    const distance = Math.abs(e.clientX - start.clientX);
-    if (distance > 45 && distance > Math.abs(e.clientY - start.clientY) * 1.4) {
+    const dx = Math.abs(e.clientX - start.clientX);
+    const dy = Math.abs(e.clientY - start.clientY);
+    if (dx > 40 && dx > dy * 1.4) {
       hero
-        .querySelector<HTMLButtonElement>('button[aria-pressed="false"]')
+        .querySelector<HTMLButtonElement>(
+          '.switch button[aria-pressed="false"]',
+        )
         ?.click();
-    }
-    start = null;
+    } else if (
+      Math.hypot(dx, dy) < 10 &&
+      e.clientY < canvas.getBoundingClientRect().bottom
+    )
+      play();
+    cancel();
   };
   function change(next: boolean, animate: boolean, showProduct: () => void) {
     dirt = next;
     outgoing?.remove();
     window.clearTimeout(swap);
     stopSpray?.();
-    if (!animate || reduce.matches) return showProduct();
-    // Keep the offer steady until the wipe reaches the rider.
-    swap = window.setTimeout(showProduct, dirt ? 152 : 210);
-    const old = scene.cloneNode() as HTMLImageElement;
+    (replay.querySelector("span") as HTMLElement).textContent = dirt
+      ? "Kick up dirt"
+      : "Throw sparks";
+    if (!animate || reduce.matches) {
+      scene.src = source(dirt);
+      // Warm the second image without competing with the initial hero.
+      const other = new Image();
+      other.fetchPriority = "low";
+      other.src = source(!dirt);
+      return showProduct();
+    }
+    const old = layer("outgoing");
     outgoing = old;
-    old.className = "outgoing";
-    old.alt = "";
-    track.insertBefore(old, canvas);
-    const from = "polygon(-25% 0,125% 0,100% 100%,-50% 100%)";
-    const to = dirt
-      ? "polygon(-25% 0,0% 0,-25% 100%,-50% 100%)"
-      : "polygon(125% 0,150% 0,125% 100%,100% 100%)";
-    const timing = { duration: 540, easing: "cubic-bezier(.43,0,.1,1)" };
-    old.animate([{ clipPath: from }, { clipPath: to }], timing).onfinish = () =>
-      old.remove();
-    stopSpray = spray(canvas, dirt);
+    scene.src = source(dirt);
+    const left = drag ? drag < 0 : dirt;
+    const edge = drag ? (left ? 100 + drag : drag) : left ? 109 : -9;
+    const duration = Math.max(280, 670 - Math.abs(drag) * 5);
+    const timing = {
+      duration,
+      fill: "forwards" as const,
+      easing: "cubic-bezier(.32,0,.14,1)",
+    };
+    old.animate(
+      [
+        { clipPath: wipe(edge, left) },
+        { clipPath: wipe(left ? -9 : 109, left) },
+      ],
+      timing,
+    ).onfinish = () => old.remove();
+    // Release the spray once the incoming rider has cleared the wipe.
+    swap = window.setTimeout(
+      () => {
+        showProduct();
+        play();
+      },
+      duration * (left ? 0.3 : 0.46),
+    );
   }
-  return { change };
+  return { change, play };
 }

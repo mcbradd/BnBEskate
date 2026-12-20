@@ -77,18 +77,30 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
   });
 }
 
-test("phone swipes switch terrain and vertical drags scroll", async ({
+test("phone horizontal drags switch terrain and the page still scrolls", async ({
   browserName,
   page,
 }) => {
-  test.skip(
-    browserName !== "chromium",
-    "Native drag injection uses Chromium CDP",
-  );
   await page.goto("./");
   await expect(page.locator("#replay")).toBeInViewport();
-  const session = await page.context().newCDPSession(page);
+  const session =
+    browserName === "chromium"
+      ? await page.context().newCDPSession(page)
+      : null;
   async function drag(x: number, y: number, dx: number, dy: number) {
+    // WebKit supports native taps, but only Chromium exposes touch drags
+    // via CDP. Also exercise the shared pointer path in WebKit.
+    if (!session) {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dx, y + dy, { steps: 8 });
+      if (Math.abs(dx) > Math.abs(dy))
+        await expect(page.locator(".incoming")).toBeVisible();
+      else await expect(page.locator(".incoming")).toHaveCount(0);
+      await page.mouse.up();
+      await expect(page.locator(".incoming")).toHaveCount(0);
+      return;
+    }
     for (let i = 0; i <= 8; i++) {
       await session.send("Input.dispatchTouchEvent", {
         type: i === 0 ? "touchStart" : "touchMove",
@@ -111,6 +123,7 @@ test("phone swipes switch terrain and vertical drags scroll", async ({
   await expect(build).toContainText("Apex R");
   expect(await page.evaluate(() => scrollY)).toBe(0);
   await drag(220, 290, 8, -140);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(40);
+  if (session)
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(40);
   await expect(page).toHaveURL(/#race$/);
 });

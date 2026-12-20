@@ -8,9 +8,13 @@ Interactive storefront concept for Blackshirts & Boards. Visit [racing](https://
 
 ## Try the board tour
 
-Switch surfaces with a swipe or the Racing and Off-road controls. Choose **Explore in 3D** and **Play tour**, or select wheels, trucks, drive, battery or motors directly. Rotate by dragging or using arrow keys, zoom with + and −, and press Home to reset. Select a battery and use Color match to try an accent. The builder keeps your choices and shows the updated price.
+Swipe the rider left or right, or choose Racing or Off-road. Tap the photo or the selected terrain to replay the burst. **Throw sparks** and **Kick up dirt** play it once, even with reduced motion enabled.
 
-Three.js loads when a board opens. Browsers without WebGL 2 get still views of the same components in the standard finish. The [design notes](DESIGN.md) cover motion preferences and small screens.
+Choose **Explore in 3D** for the guided tour or select a part yourself. Drag or use the arrow keys to rotate, zoom with + and −, and press Home to reset.
+
+Choose a swatch below the board to paint the part in view. **Overview** controls the deck. Wheels, trucks, drive, battery and motors each keep their own color. **Apply to all** copies one color across the board. The slashed swatch resets a part and **Standard** resets the whole board. The sample price adds $180 per board when any part has a custom finish. Bag edits and the copyable inquiry retain the full color list.
+
+Three.js loads when a board opens. Browsers without WebGL 2 can recolor the same components on still views. The [design notes](DESIGN.md) cover motion preferences and small screens.
 
 ## Start with Git and Node 24
 
@@ -25,7 +29,8 @@ npm run dev
 Open the printed /BnBEskate/ URL. On Linux use the additional Playwright flag `--with-deps` if browser libraries are missing.
 
 - `npm run format` applies Biome fixes.
-- `npm test` checks formatting, lint and types, builds once, then runs Chromium and axe at four widths. Inspect screenshots in test-results.
+- `npm test` checks formatting, lint and types, builds once, then runs Chromium and axe checks including an iPhone 17 Pro Max touch profile. Inspect screenshots in test-results.
+- For a second engine, run `npx playwright install webkit` and `npx playwright test tests/campaign.spec.ts tests/finishes.spec.ts --browser=webkit`. Both engines use emulated phone dimensions and taps. Chromium injects touch drags and verifies native vertical scrolling. WebKit covers horizontal and vertical pointer drags. Physical iPhone testing is separate.
 - `npm run preview` serves the built files. Set LIVE_URL to the public preview URL and run `npx playwright test` to check Pages directly.
 
 ## Delivery

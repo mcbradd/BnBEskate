@@ -1,4 +1,4 @@
-import { colors, products, usd } from "../catalog/products";
+import { colors, finishNames, products, usd } from "../catalog/products";
 export type Line = {
   id: number;
   choices: number[];
@@ -6,14 +6,7 @@ export type Line = {
   paint?: number[];
 };
 export const key = "bnb-bag-v1";
-export const finishNames = [
-  "Deck",
-  "Wheel rims",
-  "Truck hangers",
-  "Drive plates",
-  "Battery case",
-  "Motor housings",
-] as const;
+
 export function finishSummary(paint: number[]): string {
   if (paint[0] >= 0 && paint.every((color) => color === paint[0]))
     return `All parts — ${colors[paint[0]].name}`;

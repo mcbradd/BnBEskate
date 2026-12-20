@@ -313,8 +313,8 @@ export function createViewer(
   return {
     fly,
     zoom,
-    finish(color: string | null) {
-      board.setFinish(color);
+    finish(colors: readonly (string | null)[]) {
+      board.setFinish(colors);
       render(power);
     },
     dispose() {
