@@ -74,7 +74,9 @@ export function createViewer(
     alpha: true,
     antialias: true,
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  const density = Math.min(window.devicePixelRatio, 1.75);
+  let movingDensity = density;
+  renderer.setPixelRatio(density);
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(28, 1, 0.008, 8);
   const studio = new RoomEnvironment();
@@ -127,7 +129,12 @@ export function createViewer(
     if (disposed) return;
     power = reduce.matches ? 0 : strength;
     hologram.visible = power > 0.01;
-    canvas.dataset.mode = hologram.visible ? "scan" : "solid";
+    // Budget the extra wireframe pass independently. Restore the full
+    // drawing buffer at rest so lettering and mechanical details stay sharp.
+    const ratio = hologram.visible ? movingDensity : density;
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+    const mode = hologram.visible ? "scan" : "solid";
+    if (canvas.dataset.mode !== mode) canvas.dataset.mode = mode;
     shell.uniforms.strength.value = power;
     wire.opacity = power * 0.23;
     camera.position.setFromSpherical(orbit).add(target);
@@ -144,6 +151,7 @@ export function createViewer(
   function resize() {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
+    movingDensity = Math.min(density, Math.sqrt(320000 / (w * h)));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.zoom = Math.min(1, w / h / 1.55);

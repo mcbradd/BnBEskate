@@ -3,7 +3,10 @@ import { expect, test } from "@playwright/test";
 
 for (const width of [390, 1440]) {
   test(`inspect and configure the ${width}px model`, async ({ page }) => {
+    test.setTimeout(60000);
     const dirt = width === 390;
+    const epoch = new Date("2026-12-19T09:00:00Z");
+    await page.clock.install({ time: epoch });
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.setViewportSize({ width, height: dirt ? 844 : 900 });
@@ -19,12 +22,21 @@ for (const width of [390, 1440]) {
     await expect(current).toHaveText("Wheels");
     await expect(page.locator(".telemetry")).toContainText(dirt ? "8″" : "6″");
     await expect(canvas).toHaveAttribute("data-mode", "solid");
+    // Inspect the actual in-flight render, even on software WebGL where
+    // Playwright can miss the entire scan between two polling attempts.
+    await page.clock.pauseAt(new Date(epoch.getTime() + 120000));
     await page.locator(".step button").last().click();
+    await page.clock.fastForward(330);
     await expect(current).toHaveText("Trucks");
     await expect(canvas).toHaveAttribute("data-mode", "scan");
+    const projection = await canvas.screenshot();
     await page.getByRole("button", { name: "Drive", exact: true }).click();
+    await page.clock.fastForward(380);
     await expect(canvas).toHaveAttribute("data-mode", "scan");
+    expect((await canvas.screenshot()).equals(projection)).toBe(false);
+    await page.clock.fastForward(600);
     await expect(canvas).toHaveAttribute("data-mode", "solid");
+    await page.clock.resume();
     await expect(page.locator(".telemetry")).toContainText(
       dirt ? "gear drive" : "belt drive",
     );
