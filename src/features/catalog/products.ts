@@ -26,11 +26,15 @@ const pack: Group = {
 const finish: Group = {
   name: "Finish",
   options: [
-    { label: "Standard", extra: 0, hint: "As illustrated." },
+    {
+      label: "Standard",
+      extra: 0,
+      hint: "Choose a color under the board to customize a part.",
+    },
     {
       label: "Color match",
       extra: 180,
-      hint: "Preview an accent color. Bring a paint reference to the shop.",
+      hint: "One charge covers all six parts. Bring a paint reference to the shop.",
     },
   ],
 };
@@ -135,3 +139,11 @@ export const colors = [
   { name: "Violet", hex: "#a377ff" },
   { name: "Ice white", hex: "#eff4ff" },
 ];
+export const finishNames = [
+  "Deck",
+  "Wheel rims",
+  "Truck hangers",
+  "Drive plates",
+  "Battery case",
+  "Motor housings",
+] as const;

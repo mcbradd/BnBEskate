@@ -1,7 +1,8 @@
 import { explorer, mountExplorer } from "../catalog/explorer";
-import { colors, photo, products, usd } from "../catalog/products";
+import { colors, finishNames, photo, products, usd } from "../catalog/products";
 import {
   brief,
+  finishSummary,
   key,
   type Line,
   merge,
@@ -51,7 +52,7 @@ export function configure(id: number, index = -1, inspect = false) {
   const board = id < 2;
   const draft: Line = {
     id,
-    accent: lines[index]?.accent,
+    paint: lines[index]?.paint?.slice(),
     qty: lines[index]?.qty ?? 1,
     choices:
       lines[index]?.choices.slice() ?? p.groups.map(() => (board ? 0 : -1)),
@@ -65,32 +66,35 @@ ${
     : "<details><summary>Size guide</summary><p>Sample body chest in inches, measured around the fullest point. S 34–36 · M 37–39 · L 40–42 · XL 43–45 · XXL 46–48. Confirm your fit with BnB.</p></details>"
 }
 <form novalidate>${p.groups.map((g, i) => `<fieldset><legend>${g.name}</legend><div class="choices">${g.options.map((o, j) => `<label><input type="radio" name="g${i}" value="${j}" ${draft.choices[i] === j ? "checked" : ""} required/><span>${o.label}${o.extra ? ` +${usd(o.extra)}` : ""}</span></label>`).join("")}</div><p class="hint" id="hint${i}"></p></fieldset>`).join("")}
-${board ? `<fieldset id="colors" hidden><legend>Accent <span id="accent"></span></legend><div class="choices">${colors.map(({ name, hex }, i) => `<label><input type="radio" name="accent" aria-label="${name}" value="${i}"/><span style="--swatch:${hex}"></span></label>`).join("")}</div></fieldset>` : ""}
 <p role="alert" id="error"></p><p class="terms">Concept illustrations. Confirm stock, fit, warranty and lead time with BnB.</p>
 <div class="buy"><small>Sample price in USD before shipping and tax</small><button class="action" type="submit">${index < 0 ? "Add to bag" : "Save changes"}</button><strong aria-live="polite" id="total"></strong></div>
 ${index >= 0 ? '<button type="button" id="cancel">Cancel</button>' : ""}</form></div>`,
   );
-  const view = board ? mountExplorer(find(".explorer"), id, inspect) : null;
+  function paint(next: number[]) {
+    draft.paint = next.some((i) => i >= 0) ? next : undefined;
+    draft.choices[2] = draft.paint ? 1 : 0;
+    const finish = find(
+      `input[name=g2][value="${draft.choices[2]}"]`,
+    ) as HTMLInputElement;
+    finish.checked = true;
+    update();
+  }
+  const view = board
+    ? mountExplorer(find(".explorer"), id, inspect, paint)
+    : null;
   if (view) {
     dialog.classList.add("builder");
     release = view.dispose;
   }
   function update() {
-    if (view) {
-      find("#colors").hidden = draft.choices[2] !== 1;
-      if (draft.accent !== undefined) {
-        const chip = dialog.querySelector<HTMLInputElement>(
-          `input[name=accent][value="${draft.accent}"]`,
-        );
-        if (chip) chip.checked = true;
-        find("#accent").textContent = colors[draft.accent].name;
-      }
-      view.update(usd(unit(draft) * draft.qty), draft.choices[1], draft.accent);
-    }
+    const total = usd(unit(draft) * draft.qty);
+    view?.update(total, draft.choices[1], draft.paint);
     p.groups.forEach((g, i) => {
       find(`#hint${i}`).textContent = g.options[draft.choices[i]]?.hint ?? "";
     });
-    find("#total").textContent = usd(unit(draft) * draft.qty);
+    if (draft.paint)
+      find("#hint2").textContent += ` ${finishSummary(draft.paint)}`;
+    find("#total").textContent = total;
     find("#error").textContent = "";
   }
   update();
@@ -98,15 +102,14 @@ ${index >= 0 ? '<button type="button" id="cancel">Cancel</button>' : ""}</form><
   const form = dialog.querySelector("form") as HTMLFormElement;
   form.onchange = (e) => {
     const input = e.target as HTMLInputElement;
-    if (input.name === "accent") draft.accent = Number(input.value);
-    else {
-      draft.choices[Number(input.name.slice(1))] = Number(input.value);
-      if (input.name === "g2")
-        draft.accent = input.value === "1" ? (id ? 1 : 3) : undefined;
+    draft.choices[Number(input.name.slice(1))] = Number(input.value);
+    if (input.name === "g2") {
+      draft.paint =
+        input.value === "1" ? finishNames.map(() => (id ? 1 : 3)) : undefined;
+      view?.overview();
+      find("#colors").scrollIntoView({ block: "nearest" });
     }
     update();
-    if (input.name === "g2" && input.value === "1")
-      find("#colors").scrollIntoView({ block: "nearest" });
   };
   form.onsubmit = (e) => {
     e.preventDefault();
@@ -147,7 +150,15 @@ ${lines
     (
       l,
       i,
-    ) => `<div class="line">${photo(l.id)}<div><strong>${products[l.id].name} × ${l.qty}</strong><p>${options(l)}${l.accent === undefined ? "" : `<span aria-hidden="true" class="chip" style="background:${colors[l.accent].hex}"></span>`}</p>
+    ) => `<div class="line">${photo(l.id)}<div><strong>${products[l.id].name} × ${l.qty}</strong><p>${options(l)}${[
+      ...new Set(l.paint),
+    ]
+      .filter((i) => i >= 0)
+      .map(
+        (i) =>
+          `<span aria-hidden="true" class="chip" style="background:${colors[i].hex}"></span>`,
+      )
+      .join("")}</p>
 ${
   edit
     ? `<div class="tools"><button type="button" data-minus="${i}" aria-label="Decrease ${products[l.id].name}" ${l.qty === 1 ? "disabled" : ""}>−</button>

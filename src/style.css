@@ -227,6 +227,83 @@ nav {
 .track {
   z-index: -2;
 }
+.ride-controls {
+  display: flex;
+  position: absolute;
+  right: var(--edge);
+  top: 1.85vw;
+  align-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+#replay,
+.swipe {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+#replay {
+  pointer-events: auto;
+  padding: 0 16px;
+  background: #090a0bd9;
+  transform: skewX(-10deg);
+}
+:where(#replay) svg {
+  width: 16px;
+  color: var(--red);
+  transform: skewX(10deg);
+}
+#replay:hover,
+#replay:focus-visible {
+  background: #090a0b;
+}
+.swipe {
+  display: none;
+  text-shadow: 0 1px 3px black;
+}
+.swipe svg {
+  width: 24px;
+}
+@media (max-width: 1100px), (pointer: coarse) {
+  .ride-controls {
+    top: 0;
+  }
+}
+@media (max-width: 760px) {
+  .ride-controls {
+    left: var(--edge);
+    right: auto;
+  }
+}
+@media (min-width: 761px) {
+  .swipe {
+    order: -1;
+  }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .hero .track:after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 84px;
+    background: linear-gradient(#07080aeb, #07080a85 40%, transparent);
+  }
+  .swipe {
+    display: inline-flex;
+  }
+  .swipe,
+  #replay {
+    font-size: clamp(0.65rem, 2.9vw, 0.82rem);
+    gap: 6px;
+  }
+  #replay {
+    padding: 0 10px;
+  }
+}
 .hero:after {
   content: "";
   z-index: -1;

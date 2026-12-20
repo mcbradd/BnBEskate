@@ -1,4 +1,5 @@
-import { colors, photo, products } from "./products";
+import { colors, finishNames, photo, products, usd } from "./products";
+import { stills } from "./stills";
 import type { createViewer } from "./viewer";
 
 const parts = ["Overview", "Wheels", "Trucks", "Drive", "Battery", "Motors"];
@@ -26,6 +27,17 @@ export function explorer(id: number) {
           <button type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/></svg></button>
           <button type="button" aria-label="Reset view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 3v7h7"/></svg></button>
         </div>
+      </div>
+    </div>
+    <div id="colors">
+      <div class="paint-label">
+        <div><strong id="part-name"></strong><span id="accent" aria-live="polite"></span></div>
+        <small id="paint-cost"></small>
+        <button type="button" id="match-all" hidden>Apply to all</button>
+      </div>
+      <div class="choices" role="radiogroup" aria-labelledby="part-name">
+      <label title="Reset this part"><input type="radio" name="accent" aria-label="Reset this part" value="-1" /><span class="unpainted"></span></label>
+      ${colors.map(({ name, hex }, i) => `<label title="${name}"><input type="radio" name="accent" aria-label="${name}" value="${i}"/><span style="--swatch:${hex}"></span></label>`).join("")}
       </div>
     </div>
     <div class="readout">
@@ -95,20 +107,57 @@ function details(id: number, pack: number) {
   ];
 }
 
-export function mountExplorer(root: HTMLElement, id: number, inspect: boolean) {
+export function mountExplorer(
+  root: HTMLElement,
+  id: number,
+  inspect: boolean,
+  onPaint: (paint: number[]) => void,
+) {
   const el = (selector: string) => root.querySelector(selector) as HTMLElement;
   const canvas = el("canvas") as HTMLCanvasElement;
   const tour = el(".tour");
   const tabs = root.querySelectorAll<HTMLButtonElement>("[data-part]");
   let active = 0;
-  let pack = 0;
-  let accent: number | undefined;
+  let pack: number | undefined;
+  let renderStill: ReturnType<typeof stills> | undefined;
+  let paint: number[] = finishNames.map(() => -1);
+  const hexes = () => paint.map((color) => colors[color]?.hex ?? null);
+  const swatches = root.querySelectorAll<HTMLInputElement>("#colors input");
+  el("#colors").onchange = (event) => {
+    stop();
+    const next = paint.slice();
+    next[active] = Number((event.target as HTMLInputElement).value);
+    onPaint(next);
+  };
+  const match = el("#match-all") as HTMLButtonElement;
+  match.onclick = () => {
+    stop();
+    onPaint(paint.map(() => paint[active]));
+  };
+  function palette() {
+    const color = paint[active];
+    el("#part-name").textContent = finishNames[active];
+    el("#accent").textContent = colors[color]?.name ?? "Standard";
+    match.hidden = color < 0;
+    el("#paint-cost").hidden = color >= 0;
+    el("#paint-cost").textContent = paint.some((i) => i >= 0)
+      ? "Included"
+      : `+${usd(products[id].groups[2].options[1].extra)} once`;
+    match.disabled = paint.every((i) => i === color);
+    match.textContent = match.disabled ? "All matched" : "Apply to all";
+    swatches.forEach((input) => {
+      input.checked = Number(input.value) === color;
+    });
+    tabs.forEach((tab, i) => {
+      tab.style.setProperty("--finish", colors[paint[i]]?.hex ?? "transparent");
+    });
+  }
   let viewer: ReturnType<typeof createViewer> | undefined;
   let disposed = false;
   let timer: number | undefined;
 
   function readout() {
-    const [label, detail] = details(id, pack)[active];
+    const [label, detail] = details(id, pack ?? 0)[active];
     el(".step span").textContent = `0${active + 1} / 06`;
     el(".target span").textContent = label;
     el(".telemetry").innerHTML = `<strong>${label}</strong><p>${detail}</p>`;
@@ -125,6 +174,7 @@ export function mountExplorer(root: HTMLElement, id: number, inspect: boolean) {
     tabs.forEach((tab, i) => {
       tab.setAttribute("aria-pressed", String(i === active));
     });
+    palette();
     readout();
     viewer?.fly(active);
     if (root.dataset.state === "static") still();
@@ -161,7 +211,7 @@ export function mountExplorer(root: HTMLElement, id: number, inspect: boolean) {
   function switchView(showParts: boolean) {
     root.classList.toggle("inspect", showParts);
     mode.textContent = showParts ? "Build" : "3D tour";
-    if (!showParts) focus(0);
+    if (!showParts) stop();
     dialog.scrollTop = 0;
   }
   mode.onclick = () => switchView(!root.classList.contains("inspect"));
@@ -170,14 +220,18 @@ export function mountExplorer(root: HTMLElement, id: number, inspect: boolean) {
     mode.focus();
   };
   switchView(inspect);
-  if (inspect) focus(1);
+  focus(inspect ? 1 : 0);
   function still() {
     el(".photo").setAttribute(
       "aria-label",
       `${products[id].name} — ${parts[active]}`,
     );
-    el(".photo").style.backgroundImage =
-      `url("${import.meta.env.BASE_URL}views/${id}-${active}.webp")`;
+    renderStill ??= stills(el(".photo"), id);
+    void renderStill(active, hexes()).then((ok) => {
+      el(".guide").textContent = ok
+        ? "Still views"
+        : "Color preview unavailable";
+    });
   }
   function fallback() {
     if (disposed) return;
@@ -185,7 +239,6 @@ export function mountExplorer(root: HTMLElement, id: number, inspect: boolean) {
     viewer = undefined;
     root.dataset.state = "static";
     el(".zoom").hidden = true;
-    el(".guide").textContent = "Still views · Standard finish";
     still();
   }
   const visibility = () => {
@@ -200,7 +253,7 @@ export function mountExplorer(root: HTMLElement, id: number, inspect: boolean) {
         if (index > 0 && mode.offsetWidth > 0) switchView(true);
         focus(index);
       });
-      viewer.finish(accent === undefined ? null : colors[accent].hex);
+      viewer.finish(hexes());
       viewer.fly(active);
       el(".guide").textContent = "Drag to rotate · Tap a part";
       el(".zoom").hidden = false;
@@ -208,16 +261,21 @@ export function mountExplorer(root: HTMLElement, id: number, inspect: boolean) {
     })
     .catch(fallback);
   return {
-    update(total: string, battery: number, swatch?: number) {
+    overview: () => focus(0),
+    update(total: string, battery: number, next?: number[]) {
       configure.textContent = `Build ${products[id].name} · ${total}`;
       if (battery !== pack) {
+        const editing = pack !== undefined;
         pack = battery;
-        focus(4);
+        if (editing) focus(4);
+        else readout();
       }
-      if (accent !== swatch) {
-        accent = swatch;
-        viewer?.finish(accent === undefined ? null : colors[accent].hex);
-        focus(0);
+      const finish = next ?? finishNames.map(() => -1);
+      if (finish.some((color, i) => color !== paint[i])) {
+        paint = finish;
+        palette();
+        viewer?.finish(hexes());
+        if (root.dataset.state === "static") still();
       }
     },
     dispose() {
